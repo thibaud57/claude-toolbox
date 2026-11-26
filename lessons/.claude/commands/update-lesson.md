@@ -117,11 +117,11 @@ Ta mission est de mettre à jour les leçons d'une techno entre leur `last_versi
    - Attendre validation AVANT 4.3
 
 4.3. **Lancer `lesson/coherence-auditor`** SI la structure change (leçon créée, fusionnée ou supprimée) ou si des renvois entre leçons ont été modifiés
-   - Params : `plan_file` = UPDATE_PLAN_FILE, `techno`, `lessons_paths` = toutes les leçons de la section d'index après mise à jour (hors leçons à supprimer)
+   - Params : `plan_file` = UPDATE_PLAN_FILE, `techno`, `lessons_paths` = toutes les leçons de la section d'index après mise à jour (hors leçons à supprimer et sources de fusion)
 
 4.4. **Bilan cohérence + dialogue user**
    - SI `pass` → Phase 5 sans dialogue
-   - SINON → afficher les 5 catégories et proposer `continuer tel quel` / `corriger` (writer avec `audit_feedback`, puis auditor, puis coherence-auditor) / `annuler` certaines leçons
+   - SINON → afficher les résultats par catégorie et proposer `continuer tel quel` / `corriger` (writer avec `audit_feedback`, puis auditor, puis coherence-auditor) / `annuler` certaines leçons
 
 ### Phase 5 : Consolidation
 

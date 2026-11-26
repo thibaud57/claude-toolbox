@@ -118,10 +118,10 @@ Ta mission est de générer une ou plusieurs leçons pédagogiques à partir d'u
    - Attendre le retour JSON
 
 3.4. **Collecter l'output JSON du coherence-auditor**
-   - Champs attendus : `status` (`pass` | `warn` | `fail` | `error`), `techno`, `lessons_audited`, `coverage_checks` (passed/failed), `canonical_checks` (passed/failed), `duplication_checks` (passed/failed), `cross_reference_checks` (passed/failed), `version_checks` (passed/failed), `blocking_issues`, `recommendations`, `error_message` (si `status: error`)
+   - Champs attendus : `status` (`pass` | `warn` | `fail` | `error`), `techno`, `lessons_audited`, `coverage_checks` (passed/failed), `canonical_checks` (passed/failed), `duplication_checks` (passed/failed), `cross_reference_checks` (passed/failed), `version_checks` (passed/failed), `low_value_checks` (passed/failed), `blocking_issues`, `recommendations`, `error_message` (si `status: error`)
 
 3.5. **Présenter le bilan cohérence inter-leçons au user + demander la suite**
-   - Afficher les résultats des 5 catégories d'audit : couverture, canonicité, duplication, renvois, versions
+   - Afficher les résultats par catégorie d'audit : couverture, canonicité, duplication, renvois, versions, valeur
    - Pour chaque issue trouvée, afficher le détail (concept orphelin, leçon dupliquée, renvoi cassé, etc.)
    - SI `pass` → continuer automatiquement vers Phase 4 (pas de dialogue inutile)
    - SI `warn` → afficher les `recommendations`, demander au user `continuer` ou `corriger certaines leçons`

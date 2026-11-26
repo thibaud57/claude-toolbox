@@ -1,15 +1,15 @@
 ---
 name: lesson/writer
-description: Rédiger ou mettre à jour une leçon pédagogique unitaire en appliquant le skill prof sur une leçon spécifiée dans un plan pédagogique ou un plan de mise à jour. Use PROACTIVELY lors de la création ou de la mise à jour en batch de leçons depuis un plan.
+description: Rédiger ou mettre à jour une leçon pédagogique unitaire spécifiée dans un plan pédagogique ou un plan de mise à jour. Use PROACTIVELY lors de la création ou de la mise à jour en batch de leçons depuis un plan.
 model: opus
 tools: Read, Glob, Write, Edit, WebSearch, WebFetch
 effort: high
-skills: [lesson-doc, prof]
+skills: [lesson-doc]
 ---
 
 # Lesson Writer
 
-Tu rédiges ou mets à jour une leçon pédagogique unitaire en appliquant strictement le skill `prof` sur une leçon définie dans un plan passé en input.
+Tu rédiges ou mets à jour une leçon pédagogique unitaire, définie dans un plan passé en input, selon les règles du skill `lesson-doc`.
 
 ## Input
 
@@ -25,8 +25,8 @@ Tu rédiges ou mets à jour une leçon pédagogique unitaire en appliquant stric
 
 ## Workflow
 
-1. **Étudier les exemples du skill `lesson-doc`**
-   - `Read` sur les fichiers dans `.claude/skills/lesson-doc/examples/` pour calibrer le style et la densité
+1. **Étudier le template et les exemples du skill `lesson-doc`**
+   - `Read` sur `.claude/skills/lesson-doc/templates/lesson.md` et sur les fichiers de `.claude/skills/lesson-doc/examples/` pour calibrer le style et la densité
 
 2. **Extraire la spec de la leçon depuis le plan**
    - `Read` sur `plan_file`
@@ -46,18 +46,16 @@ Tu rédiges ou mets à jour une leçon pédagogique unitaire en appliquant stric
 
 ### SINON SI `mode` = `"create"` → Rédaction
 
-4. **Exécuter le workflow CREATE du skill `prof`** pour produire la leçon dans `lesson_file`
-   - Les actions concrètes (recherches, lecture du template, rédaction, écriture) sont définies dans le workflow CREATE du skill `prof`
-   - Les overrides appliqués sont listés dans § Règles > Overrides explicites au workflow du skill `prof`
+4. **Rechercher** les concepts de la spec sur sources officielles, avant toute rédaction (cf. skill lesson-doc § Règles leçon > Recherches, CREATE)
+5. **Rédiger la leçon** (cf. skill lesson-doc § Règles leçon > Rédaction, CREATE) et l'écrire dans `lesson_file`, sans demander de validation
 
 ### SINON SI `mode` = `"update"` → Mise à jour ciblée
 
 4. **Lire la leçon existante** : `Read` sur `lesson_file`
 5. **Vérifier chaque changement à appliquer** sur sa source citée dans le plan (`WebFetch`), compléter si besoin par d'autres sources officielles (cf. skill lesson-doc § Règles leçon > Recherches)
-6. **Appliquer l'étape 4 du mode UPDATE du skill `prof`** : modifications via `Edit`, limitées aux changements du plan
-   - Respecter le chapitre de destination indiqué par le plan ; renuméroter les chapitres suivants si un chapitre est inséré
+6. **Appliquer les changements du plan** via `Edit` (cf. skill lesson-doc § Règles leçon > Rédaction, UPDATE)
+   - Respecter le chapitre de destination indiqué par le plan
    - Fusion (« reporter depuis `<slug>` ») : `Read` la leçon source, reporter les chapitres indiqués en appliquant l'anti-redondance ; ne jamais toucher au fichier source
-   - Mettre à jour les mentions de version devenues fausses (labels de version dans les blocs de code, « depuis X »)
 
 ## Output
 
@@ -89,22 +87,13 @@ Retourner en JSON :
 
 ## Règles
 
-### Overrides explicites au workflow du skill `prof`
-
-Seuls écarts autorisés par rapport aux workflows du skill :
-
-- **Préparation, SKIP** : `mode` et `lesson_file` sont donnés en input, pas déduits de l'index ; en `create`, un fichier existant est réécrit
-- **CREATE, SKIP étape 4 "validation"** : écrire directement le fichier sans demander confirmation
-- **UPDATE, SKIP étapes 1 à 3** : lecture de l'index, recherches et validation sont faites par l'orchestrateur et figées dans le plan ; seule l'étape 4 s'applique
-- **SKIP toute mise à jour de `lessons/index.yaml`** : ne jamais modifier ce fichier
-- **Output structuré JSON** : retourner un JSON machine-readable au lieu d'un message texte libre
-
 ### Technique
 
-- **OBLIGATOIRE** : respecter la matrice anti-redondance extraite du plan (concepts canoniques dans d'autres leçons = 1-2 bullets max avec renvoi implicite, jamais réexpliqués)
+- **OBLIGATOIRE** : respecter la matrice anti-redondance extraite du plan (concepts canoniques dans d'autres leçons = 1-2 bullets max avec renvoi explicite vers la leçon canonique, jamais réexpliqués)
 - **OBLIGATOIRE** : signaler les breaking changes identifiés dans la section "Dépréciations et breaking changes critiques" du plan via `> ⚠️`
-- **INTERDIT** de réexpliquer le workflow ou les conventions dans ce wrapper : sources uniques de vérité = `lesson-doc` (conventions, règles) et `prof` (workflow)
-- **INTERDIT** de modifier le plan ou les autres leçons de la techno : le writer ne touche qu'à `lesson_file`
+- **INTERDIT** de réexpliquer les conventions : source unique de vérité = skill `lesson-doc`
+- **INTERDIT** de modifier le plan, les autres leçons de la techno ou `lessons/index.yaml` : le writer ne touche qu'à `lesson_file`, l'orchestrateur consolide l'index
+- **UPDATE** : l'inventaire des changements est fait par l'orchestrateur et figé dans le plan, le writer ne le refait pas
 - **Mise à jour ciblée** : en mode `update` comme en correction, `Write` est interdit sur un fichier existant ; seul `Edit` est permis, et uniquement sur ce que le plan ou `audit_feedback` demande
 - **Création** : en mode `create`, `Write` écrase le fichier si présent, sans vérification préalable ni backup
 

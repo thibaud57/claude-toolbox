@@ -1,5 +1,5 @@
 # Index des leçons — copier ce fichier en lessons/index.yaml pour démarrer
-# Champs maintenus par le skill prof (cf. .claude/skills/lesson-doc/SKILL.md § Règles leçon > Index) et les commandes /create-lesson et /update-lesson
+# Champs maintenus par les commandes /prof, /create-lesson et /update-lesson (cf. .claude/skills/lesson-doc/SKILL.md § Règles leçon > Index)
 
 python:                                     # techno : dossier lessons/<techno>/
   notion_id: "..."                          # optionnel : page Notion parente

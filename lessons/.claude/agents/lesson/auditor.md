@@ -52,7 +52,7 @@ Tu audites une leçon pédagogique contre les conventions du skill `lesson-doc` 
 5. **Déterminer le statut final**
    - `pass` : audit format + spec plan passent entièrement, audit web sans préoccupation majeure
    - `warn` : issues mineures non bloquantes (ex : convention marginale non respectée, API récente qui change l'usage non mentionnée mais leçon correcte)
-   - `fail` : audit effectué mais issues bloquantes trouvées (concept demandé par le plan absent, convention critique du skill violée, breaking change majeur non signalé)
+   - `fail` : audit effectué mais issues bloquantes trouvées (concept demandé par le plan absent, sauf écarté au titre de la règle Valeur avant exhaustivité, convention critique du skill violée, breaking change majeur non signalé)
    - `error` : audit impossible à effectuer (fichier leçon introuvable, plan introuvable, lecture échouée). Problème système, pas un défaut de la leçon
 
 ## Output

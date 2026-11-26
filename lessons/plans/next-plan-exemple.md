@@ -554,7 +554,7 @@ Pour éviter la redondance cross-leçon, chaque concept est **canonique dans UNE
 | Better Auth | `authentification` | (nulle part ailleurs) |
 | Rate limiting (Arcjet, Upstash Ratelimit) | `deploiement-production` | `authentification` (mention pour auth endpoints) |
 
-**Règle pour le skill `prof`** : quand un concept est mentionné dans une leçon non-canonique, il doit être **brièvement décrit** (1-2 bullets) avec un renvoi implicite vers la leçon canonique, pas réexpliqué intégralement.
+**Règle pour la commande `/prof`** : quand un concept est mentionné dans une leçon non-canonique, il doit être **brièvement décrit** (1-2 bullets) avec un renvoi explicite vers la leçon canonique, pas réexpliqué intégralement.
 
 ---
 
@@ -616,7 +616,7 @@ Le champ `last_version` doit être écrit **par leçon** dans l'index (pas au ni
 
 ## Fichiers critiques à consulter avant exécution
 
-- `.claude/skills/lesson-doc/SKILL.md` : conventions de format, règles de recherche et d'index ; `.claude/skills/prof/SKILL.md` : workflow CREATE
+- `.claude/skills/lesson-doc/SKILL.md` : conventions de format, règles de recherche et d'index ; `.claude/commands/prof.md` : workflow CREATE
 - `lessons/index.yaml` : index global (à enrichir avec technos `react` et `nextjs`)
 - `lessons/angular/routing-navigation.md` : référence format routing
 - `lessons/angular/deploiement-csr-ssr-ssg.md` : référence fusion multi-concepts en une leçon (modèle pour `rendering-caching`)
@@ -625,7 +625,7 @@ Le champ `last_version` doit être écrit **par leçon** dans l'index (pas au ni
 
 ## Vérification du plan (end-to-end)
 
-1. **Lancer la première leçon** : `/prof --techno=react --lecon="Bases React"` pour valider que le skill prend bien les concepts depuis la commande ou les redemande
+1. **Lancer la première leçon** : `/prof --techno=react --lecon="Bases React"` pour valider que la commande prend bien les concepts passés ou les redemande
 2. **Vérifier le format de sortie** : densité comparable à `angular/routing-navigation.md` (5-12 chapitres, 3-7 bullets par chapitre, blocs de code < 20 lignes)
 3. **Vérifier l'index** : après chaque leçon, `lessons/index.yaml` doit contenir la nouvelle entrée avec `id`, `file`, `concepts`, `last_version`, `last_updated`
 4. **Boucle d'itération** : exécuter les 15 commandes dans l'ordre recommandé, en validant chaque leçon avant de passer à la suivante
@@ -638,7 +638,7 @@ Le champ `last_version` doit être écrit **par leçon** dans l'index (pas au ni
 
 ## Notes opérationnelles
 
-- Les listes de `--concepts` **cadrent** le skill, pas d'exhaustivité. Le skill `prof` effectue ses propres recherches et peut/doit ajouter des concepts manquants essentiels identifiés lors des recherches.
+- Les listes de `--concepts` **cadrent** la commande, pas d'exhaustivité. La commande `/prof` effectue ses propres recherches et peut/doit ajouter des concepts manquants essentiels identifiés lors des recherches.
 - Les **sections 11 à 23 du cours Udemy (Pages Router)** sont totalement ignorées.
-- Le skill `prof` demande **validation utilisateur AVANT** d'écrire chaque leçon (règle OBLIGATOIRE dans SKILL.md). Prévoir d'être disponible pour valider 15 leçons.
+- La commande `/prof` demande **validation utilisateur AVANT** d'écrire chaque leçon. Prévoir d'être disponible pour valider 15 leçons.
 - Les commandes `/prof` dans ce plan peuvent être exécutées une par une dans l'ordre. Si une leçon nécessite un ajustement, éditer sa commande localement avant exécution.

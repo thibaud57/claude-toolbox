@@ -125,6 +125,11 @@ Si une section marquée `(optionnel)` n'est pas nécessaire → omettre la secti
 - **CREATE** : objectif version stable actuelle, syntaxe recommandée, dépréciations récentes ; sources prioritaires doc officielle et changelog ; `last_version` = version stable de ce que la leçon suit
 - **UPDATE** : objectif syntaxe recommandée aujourd'hui, breaking changes depuis `last_version`, dépréciations et suppressions ; sources prioritaires doc officielle, guide de migration, changelog. Outdated si `last_version` < version actuelle de ce que la leçon suit ; `null` → toujours outdated, recherche sans borne inférieure ; objet → outdated si un composant l'est. `last_version` à écrire = version actuelle identifiée, sinon conserver l'existante
 
+### Rédaction
+
+- **CREATE** : regrouper et hiérarchiser les concepts demandés avant d'écrire, les compléter par les notions indispensables (cf. § Conventions de format > Chapitres). Suivre `templates/lesson.md`, style et densité calibrés sur `examples/`
+- **UPDATE** : modifications ciblées sur les changements retenus, jamais de réécriture. Renuméroter les chapitres si l'un est inséré, corriger les mentions de version devenues fausses. Un changement dont le concept est canonique dans une autre leçon devient un renvoi bref
+
 ### Index
 
 - `id` (kebab-case du titre) et `file` (`lessons/<techno>/<id>.md` ou `lessons/<techno>/<sous-techno>/<id>.md`) : CREATE uniquement, dans la section de la (sous-)techno, jamais dupliquée à la racine

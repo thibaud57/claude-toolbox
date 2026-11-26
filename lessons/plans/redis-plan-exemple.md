@@ -162,8 +162,8 @@ Le champ `last_version` doit être écrit **par leçon** dans l'index. Toutes le
 - Sources cours : 05, 06, 07 (sessions, create user)
 - **`HGETALL` gotcha** : sur un hash de 10k+ champs, `HGETALL` bloque le serveur. Utiliser `HSCAN` ou `HMGET` ciblé
 - **`HEXPIRE`/`HTTL` per-field TTL** (Redis 7.4+) : révolution pour les sessions (expirer un champ sans supprimer le hash entier)
-- **Encoding** : `listpack` (compact, < seuils) vs `hashtable` (performant, > seuils). Historique `ziplist` → `listpack` en Redis 7.2
-- **Seuils d'encoding** : `hash-max-listpack-entries` (défaut 128), `hash-max-listpack-value` (défaut 64)
+- **Encoding** : `listpack` (compact, < seuils) vs `hashtable` (performant, > seuils). Historique `ziplist` → `listpack` en Redis 7.0
+- **Seuils d'encoding** : `hash-max-listpack-entries` (défaut 512), `hash-max-listpack-value` (défaut 64)
 - Use cases : entity storage, sessions avec TTL par champ, partial updates, user profiles
 - Dépréciations : `HMSET` → `HSET` variadique ; `ziplist` → `listpack`
 
@@ -358,7 +358,7 @@ Le champ `last_version` doit être écrit **par leçon** dans l'index. Toutes le
 | `GETSET` | `SET ... GET` (6.2+) | `strings-bitmaps-ttl` |
 | `SUBSTR` | `GETRANGE` | `strings-bitmaps-ttl` |
 | `HMSET` | `HSET` variadique (4.0+) | `hashes` |
-| `ziplist` encoding | `listpack` (7.2+) | `hashes` |
+| `ziplist` encoding | `listpack` (7.0+) | `hashes` |
 | `RPOPLPUSH` / `BRPOPLPUSH` | `LMOVE` / `BLMOVE` (6.2+) | `lists` |
 | `ZRANGEBYSCORE` / `ZREVRANGEBYSCORE` / `ZRANGEBYLEX` / `ZREVRANGEBYLEX` / `ZREVRANGE` | `ZRANGE` unifié (6.2+) | `sorted-sets-geospatial` |
 | `GEORADIUS` / `GEORADIUSBYMEMBER` | `GEOSEARCH` (6.2+) | `sorted-sets-geospatial` |
@@ -371,7 +371,7 @@ Le champ `last_version` doit être écrit **par leçon** dans l'index. Toutes le
 
 ## Fichiers critiques à consulter avant exécution
 
-- `.claude/skills/lesson-doc/SKILL.md` : conventions de format, règles de recherche et d'index ; `.claude/skills/prof/SKILL.md` : workflow CREATE
+- `.claude/skills/lesson-doc/SKILL.md` : conventions de format, règles de recherche et d'index ; `.claude/commands/prof.md` : workflow CREATE
 - `.claude/skills/lesson-doc/templates/lesson.md` : template de structure d'une leçon
 - `lessons/index.yaml` : index global (à enrichir avec techno `redis`)
 - `lessons/redis/` : dossier destination des 12 fichiers `<id>.md` (à créer)
@@ -386,5 +386,5 @@ Le champ `last_version` doit être écrit **par leçon** dans l'index. Toutes le
 
 ## Notes opérationnelles
 
-- Les listes de `--concepts` **cadrent** le skill, pas d'exhaustivité. Le skill `prof` effectue ses propres recherches et peut ajouter des concepts manquants essentiels identifiés lors des recherches
-- Le skill `prof` demande **validation utilisateur AVANT** d'écrire chaque leçon (règle OBLIGATOIRE dans SKILL.md), sauf si lancé via `/create-lesson` qui override cette validation
+- Les listes de `--concepts` **cadrent** la commande, pas d'exhaustivité. La commande `/prof` effectue ses propres recherches et peut ajouter des concepts manquants essentiels identifiés lors des recherches
+- La commande `/prof` demande **validation utilisateur AVANT** d'écrire chaque leçon. `/create-lesson` écrit sans cette validation

@@ -118,7 +118,7 @@ Chaque concept partagé entre plusieurs leçons est **canonique dans UNE leçon*
 
 ## Fichiers critiques à consulter avant exécution
 
-- `.claude/skills/lesson-doc/SKILL.md` : conventions de format, règles de recherche et d'index ; `.claude/skills/prof/SKILL.md` : workflow CREATE
+- `.claude/skills/lesson-doc/SKILL.md` : conventions de format, règles de recherche et d'index ; `.claude/commands/prof.md` : workflow CREATE
 - `.claude/skills/lesson-doc/templates/lesson.md` : template de structure d'une leçon
 - `lessons/index.yaml` : index global (à enrichir avec techno `{slug}`)
 - Dossier de chaque techno (colonne Dossier de § Versions cibles) : destination des [X] fichiers `<id>.md`
@@ -133,5 +133,5 @@ Chaque concept partagé entre plusieurs leçons est **canonique dans UNE leçon*
 
 ## Notes opérationnelles
 
-- Les listes de `--concepts` **cadrent** le skill, pas d'exhaustivité. Le skill `prof` effectue ses propres recherches et peut ajouter des concepts manquants essentiels identifiés lors des recherches
-- Le skill `prof` demande **validation utilisateur AVANT** d'écrire chaque leçon (règle OBLIGATOIRE dans SKILL.md), sauf si lancé via `/create-lesson` qui override cette validation
+- Les listes de `--concepts` **cadrent** la commande, pas d'exhaustivité. La commande `/prof` effectue ses propres recherches et peut ajouter des concepts manquants essentiels identifiés lors des recherches
+- La commande `/prof` demande **validation utilisateur AVANT** d'écrire chaque leçon. `/create-lesson` écrit sans cette validation

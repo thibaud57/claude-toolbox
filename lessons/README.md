@@ -8,9 +8,8 @@ Chaque leçon est une fiche de révision dense : concepts clés, pièges, dépr�
 ```
 .claude/
 ├── skills/lesson-doc/    # Référence : structure, conventions et règles des leçons (templates, exemples)
-├── skills/prof/          # Skill actionnable : rédaction ou mise à jour d'une leçon
 ├── agents/lesson/        # Sub-agents (writer, auditor, coherence-auditor)
-└── commands/             # Commandes orchestrées (/create-lesson, /update-lesson)
+└── commands/             # /prof (une leçon), /create-lesson et /update-lesson (orchestrées)
 
 lessons/
 ├── index-example.yaml    # Format attendu de l'index (à copier en index.yaml)
@@ -75,7 +74,7 @@ La commande orchestre automatiquement :
 
 ---
 
-### Workflow B : skill `prof` directement (leçon par leçon)
+### Workflow B : commande `/prof` directement (leçon par leçon)
 
 Pour créer une leçon isolée sans plan préalable :
 
@@ -83,7 +82,7 @@ Pour créer une leçon isolée sans plan préalable :
 /prof --techno=python --lecon="Générateurs & Itérateurs" --concepts="yield,send,throw,close,itertools,generator expression,yield from"
 ```
 
-Le skill effectue ses propres recherches, présente la structure proposée, attend validation, puis écrit le fichier et met à jour l'index.
+La commande effectue ses propres recherches, présente la structure proposée, attend validation, puis écrit le fichier et met à jour l'index.
 
 Arguments :
 
@@ -118,9 +117,9 @@ La commande orchestre :
 - **Phase 5** : consolidation de `lessons/index.yaml`
 - Validation utilisateur entre chaque phase
 
-### Workflow B : skill `prof` directement (leçon par leçon)
+### Workflow B : commande `/prof` directement (leçon par leçon)
 
-Le skill `prof` détecte si la leçon existe déjà dans l'index et bascule en mode UPDATE : une leçon à la fois, sans audit.
+La commande `/prof` détecte si la leçon existe déjà dans l'index et bascule en mode UPDATE : une leçon à la fois, sans audit.
 
 ```bash
 # Mettre à jour une leçon spécifique
@@ -136,7 +135,7 @@ Le mode UPDATE cherche les changements entre la `last_version` de la leçon et l
 
 ## L'index (`lessons/index.yaml`)
 
-L'index référence toutes les leçons existantes. Il est maintenu automatiquement par le skill `prof` et les commandes `/create-lesson` et `/update-lesson`.
+L'index référence toutes les leçons existantes. Il est maintenu automatiquement par les commandes `/prof`, `/create-lesson` et `/update-lesson`.
 
 ```yaml
 python:
