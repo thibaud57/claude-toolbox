@@ -30,7 +30,7 @@ Au niveau projet, pour ce dépôt uniquement :
 cp -r justfile-creator .claude/skills/
 ```
 
-> **Pattern conseillé** : garder `justfile-creator` au niveau user. Il sert à *générer* le Justfile, une fois par projet, et reste ainsi disponible partout. Créer ensuite dans chaque projet un ou plusieurs skills dédiés qui *pilotent* les recettes générées, lancer le bon `just`, orchestrer les commandes propres au projet. La génération reste globale, le pilotage reste local.
+> **Pattern conseillé** : garder `justfile-creator` au niveau user. Il sert à *générer* le Justfile, une fois par projet et reste ainsi disponible partout. Créer ensuite dans chaque projet un ou plusieurs skills dédiés qui *pilotent* les recettes générées, lancer le bon `just`, orchestrer les commandes propres au projet. La génération reste globale, le pilotage reste local.
 
 ## Utilisation
 

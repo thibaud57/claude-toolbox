@@ -39,7 +39,7 @@ build:
 # Lint du code
 [group('quality')]
 lint:
-    # `run` execute aussi les formateurs configures depuis la v2 : rien a verifier en plus
+    # `run` exécute aussi les formateurs configurés depuis la v2 : rien à vérifier en plus
     golangci-lint run ./...
     actionlint
     GH_TOKEN="${GH_TOKEN:-$(gh auth token)}" uvx zizmor@{{ ZIZMOR_VERSION }} .
@@ -49,7 +49,7 @@ lint:
 format:
     golangci-lint fmt
 
-# Vulnerabilites des dependances
+# Vulnérabilités des dépendances
 [group('quality')]
 audit:
     govulncheck ./...
@@ -84,10 +84,16 @@ docker-down:
 
 # ── DB ────────────────────────────────────────────────────────────────────────
 
-# Appliquer les migrations
+# Démarrer les services backing + appliquer les migrations existantes (DB prête, idempotent)
 [group('db')]
-db-migrate:
+db:
+    docker compose up -d --wait postgres
     migrate -path db/migrations -database "$DATABASE_URL" up
+
+# Créer une migration SQL (golang-migrate)
+[group('db')]
+db-migrate name:
+    migrate create -ext sql -dir db/migrations -seq {{ name }}
 
 # Réinitialiser la base de données (drop + recreate + migrate)
 [confirm('Réinitialiser la DB ? Toutes les données locales seront perdues.')]
@@ -95,12 +101,6 @@ db-migrate:
 db-reset:
     migrate -path db/migrations -database "$DATABASE_URL" drop -f
     migrate -path db/migrations -database "$DATABASE_URL" up
-
-# Démarrer les services backing + appliquer les migrations existantes (DB prête, idempotent)
-[group('db')]
-db:
-    docker compose up -d --wait postgres
-    just db-migrate
 
 # Migrer la DB test (à relancer après chaque nouvelle migration locale)
 [group('db')]
@@ -137,5 +137,7 @@ check:
     @command -v actionlint >/dev/null 2>&1 || echo "⚠️ actionlint requis pour just lint (winget install rhysd.actionlint)"
     @command -v uv >/dev/null 2>&1 || echo "⚠️ uv requis pour zizmor (just lint)"
     @command -v govulncheck >/dev/null 2>&1 || echo "⚠️ govulncheck requis pour just audit (go install golang.org/x/vuln/cmd/govulncheck@latest)"
+    @command -v migrate >/dev/null 2>&1 || echo "⚠️ migrate requis pour just db (golang-migrate)"
+    @[ -n "${DATABASE_URL:-}" ] || echo "⚠️ DATABASE_URL manquant dans .env"
     @docker info > /dev/null 2>&1 || echo "⚠️ Docker non disponible"
     @nc -z localhost 5432 2>/dev/null || echo "⚠️ PostgreSQL non disponible"

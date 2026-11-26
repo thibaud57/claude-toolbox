@@ -159,6 +159,20 @@ audit-web:
 [parallel]
 audit: audit-api audit-web
 
+# ── Infrastructure ────────────────────────────────────────────────────────────
+
+# Démarrer les services Docker
+[group('infra')]
+[working-directory('api')]
+docker-up:
+    docker compose up -d
+
+# Arrêter les services Docker
+[group('infra')]
+[working-directory('api')]
+docker-down:
+    docker compose down
+
 # ── DB ────────────────────────────────────────────────────────────────────────
 
 # Démarrer Postgres + appliquer les migrations existantes (DB prête, idempotent)

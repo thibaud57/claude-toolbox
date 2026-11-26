@@ -6,7 +6,7 @@ Vérifié contre Just 1.58.0 le 2026-09-06.
 
 `mod api` charge `api/justfile` (ou `api.just`, `api/mod.just`) comme sous-module : `just api dev`, `just api::dev`. Stable depuis 1.31.0.
 
-- **Rien n'est partagé** : « Recipes, aliases, and variables defined in one submodule cannot be used in another, and each module uses its own settings. » Chaque module redéclare `set shell`, `set ignore-comments`, ses variables. Seules les variables d'environnement d'un `.env` chargé par un parent sont visibles dans l'enfant, et `justfile_directory()` pointe toujours vers la racine
+- **Rien n'est partagé** : « Recipes, aliases, and variables defined in one submodule cannot be used in another, and each module uses its own settings. » Chaque module redéclare `set shell`, `set ignore-comments`, ses variables. Seules les variables d'environnement d'un `.env` chargé par un parent sont visibles dans l'enfant et `justfile_directory()` pointe toujours vers la racine
 - `set default-list` est par module : `just api` liste les recettes du module
 - `mod? api` (1.21.0) : module optionnel, les recettes qui en dépendent sont désactivées s'il manque
 - Alias de module (1.55.0) : `alias a := api` permet `just a dev`
