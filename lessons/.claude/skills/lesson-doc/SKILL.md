@@ -1,6 +1,6 @@
 ---
 name: lesson-doc
-description: Schémas et formats pour les leçons de programmation (fiches de révision denses pour développeurs mid / senior) : structure, conventions de rédaction, règles de recherche et d'index. Utilisé pour rédiger, mettre à jour ou auditer une leçon.
+description: "Schémas et formats pour les leçons de programmation (fiches de révision denses pour développeurs mid / senior) : structure, conventions de rédaction, règles de recherche et d'index. Utilisé pour rédiger, mettre à jour ou auditer une leçon."
 ---
 
 # Skill Lesson Doc
