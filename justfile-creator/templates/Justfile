@@ -25,7 +25,7 @@ stop: (_stop "dev" PORT)
 [group('dev')]
 [positional-arguments]
 logs *ARGS:
-    tail -n 200 "$@" "{{ DEV_DIR }}/dev.log"
+    tail -n 200 "$@" "{{ DEV_DIR }}"/*.log
 
 # Lance une commande détachée et rend la main quand son port répond (`-` : process sans port, prêt s'il tient 3 s)
 [positional-arguments]
