@@ -2,13 +2,13 @@
 
 Un skill [Claude Code](https://code.claude.com/docs/en/overview) qui génère un [`Justfile`](https://just.systems/man/en/) adapté aux caractéristiques de ton projet.
 
-Au lieu d'un template figé, le skill lit ton projet (manifestes, fichiers de config, arborescence) et produit des recettes `just` cohérentes avec ta stack, ton gestionnaire de paquets, ton infra, ta stratégie de test et ton type de repo, mono ou multi-apps.
+Au lieu d'un template figé, le skill lit ton projet (manifestes, fichiers de config, arborescence, etc.) et produit des recettes `just` cohérentes avec ta stack, ton gestionnaire de paquets, ton infra, ta stratégie de test et ton type de repo, mono ou multi-apps.
 
 ## Ce que ça génère
 
 Un `Justfile` structuré en groupes, pour que `just --list` reste lisible :
 
-- **Dev** : `dev`, `stop`, avec variantes `[windows]` et `[unix]`
+- **Dev** : `dev`, `stop`, `logs` : un serveur démarre en fond, rend la main quand il répond et s'arrête sans toucher à celui d'un autre projet, sous Windows comme sous Linux
 - **Quality** : `build`, `lint`, `test`, plus `test-unit`, `test-integration`, `test-e2e` selon la stratégie détectée
 - **Infrastructure** : `docker-up`, `docker-down`
 - **DB** : `db-migrate`, `db-reset`, `db` qui enchaîne les services et les migrations
