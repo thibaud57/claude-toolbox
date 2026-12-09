@@ -9,6 +9,7 @@ set script-interpreter := ["bash", "-eu"] # si une recette porte [script], dont 
 PORT := env("PORT", "<défaut>") # serveur seulement, cf. § Règles > Header
 DEV_DIR := env("TMPDIR", "/tmp") / "just-dev" / file_name(justfile_directory()) + "-" + sha256(justfile_directory()) # process détaché seulement
 ZIZMOR_VERSION := "<version>" # si .github/ existe
+TEST_WORKERS := env("TEST_WORKERS", "2")
 
 # ── Dev ───────────────────────────────────────────────────────────────────────
 
@@ -128,7 +129,7 @@ typecheck:
 # Tests <type1>
 [group('quality')]
 test-<type1>:
-    <commande test>
+    <commande test avec couverture, seuil et {{ TEST_WORKERS }} workers>
 
 # Tests <type2>, sur l'env <scope>
 [group('quality')]

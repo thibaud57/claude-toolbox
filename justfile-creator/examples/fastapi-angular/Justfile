@@ -10,6 +10,7 @@ API_PORT := env("API_PORT", "8000")
 WEB_PORT := env("WEB_PORT", "4200")
 DEV_DIR := env("TMPDIR", "/tmp") / "just-dev" / file_name(justfile_directory()) + "-" + sha256(justfile_directory())
 ZIZMOR_VERSION := "1.32.0"
+TEST_WORKERS := env("TEST_WORKERS", "2")
 
 # ── Dev ───────────────────────────────────────────────────────────────────────
 
@@ -190,13 +191,13 @@ typecheck: typecheck-api typecheck-web
 [group('quality')]
 [working-directory('api')]
 test-api:
-    uv run pytest
+    uv run pytest --cov --cov-fail-under=80 -n {{ TEST_WORKERS }} --dist worksteal
 
-# Tests frontend (Vitest via Angular CLI, sans watch)
+# Tests frontend (Vitest via Angular CLI, sans watch), plancher dans la configuration `coverage` d'angular.json
 [group('quality')]
 [working-directory('web')]
 test-web:
-    pnpm exec ng test --watch=false
+    pnpm exec ng test --watch=false --configuration coverage
 
 # Tous les tests
 [group('quality')]

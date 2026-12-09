@@ -120,8 +120,8 @@ Recettes et sections marquées `(optionnel)` dans la Structure → omettre si no
 - **`typecheck`** : inclure si un vérificateur de types existe hors du build (mypy, `tsc --noEmit`, etc.), omettre si le compilateur le fait (Go, Rust, etc.)
 - **`lint-workflows`** (ou repliée dans `lint` en repo mono-zone) : dès que `.github/` existe, `actionlint` sur `.github/workflows/*.yml` puis `uvx zizmor@{{ ZIZMOR_VERSION }} .` (variable en tête du Justfile, seule source de la version, que la CI appelle par cette même recette), avec `GH_TOKEN="${GH_TOKEN:-$(gh auth token)}"` pour les audits en ligne. Ajoutée à l'alias `lint`. `check` avertit si `actionlint` ou `uv` manque (`command -v`), sans bloquer
 - **`audit`** : inclure dès que le PM expose une commande de vulnérabilités sans outil à installer (`uv audit`, `pnpm audit`, `govulncheck`, etc. ; `cargo audit` exige `cargo install`, donc non) : seuil et flags identiques à la CI quand PRODUCTION.md documente une politique de dépendances, valeurs par défaut sinon
-- **Tests** : nommage depuis TEST_STRATEGY (`test-unit`, `test-integration`, `test-e2e`, etc.), `test` enchaîne tout. Un seul type → `test:` directe, sans alias redondant. Multi-apps : `test-<app>` prime, même à type unique
-- **Seuil de couverture** : porté par la recette `test` (`--cov-fail-under=<seuil>`), jamais par la config du runner : sur un run ciblé la couverture globale est basse et l'habitude deviendrait de la désactiver. Une recette `coverage` séparée si la CI mesure autrement que `test` (ex: `coverage run -m pytest` puis `coverage report`), pour que le développeur reproduise exactement ce qu'elle fait
+- **Tests** : nommage depuis TEST_STRATEGY (`test-unit`, `test-integration`, `test-e2e`, etc.), `test` enchaîne les suites sans serveur ; `test-e2e`, qui exige des serveurs lancés, reste hors de `test`, gate du poste et de chaque PR. Un seul type → `test:` directe, sans alias redondant. Multi-apps : `test-<app>` prime, même à type unique
+- **Couverture et workers** : mesure, seuil et nombre de workers portés par la recette `test` (ex: `--cov --cov-fail-under=<seuil> -n {{ TEST_WORKERS }} --dist worksteal` en pytest, `--coverage --maxWorkers={{ TEST_WORKERS }}` en Vitest), jamais par la config du runner : un run ciblé paierait la mesure et le démarrage des workers, et sa couverture globale, basse, ferait prendre l'habitude de la désactiver. `TEST_WORKERS` en variable de tête, surchargeable par l'environnement (`env("TEST_WORKERS", "2")`), jamais `auto`, qui compte les cœurs de l'hôte dans un container sans limite CPU. Une suite de quelques secondes reste en série : chaque worker repaie collecte et imports. La CI appelle cette même recette : elle mesure comme le poste
 - **Env de test isolé** : une recette qui a besoin d'un `.env.<scope>` est une recette `[script]`, cf. § Règles > Override d'env par recette
 
 ### Infrastructure
@@ -143,7 +143,7 @@ Recettes et sections marquées `(optionnel)` dans la Structure → omettre si no
 - **`db-reset`** : `[confirm('…')]`, drop et recreate et migrate, **sans seed** : vérifier que la commande recrée bien le schéma et neutraliser la confirmation propre à l'outil (`--force`) qui entrerait en conflit avec `[confirm]`
 
 **DB de test séparée (optionnel)**
-- Python et TypeScript : aucune recette, la suite crée et migre sa base `<base>_test` elle-même
+- Python et TypeScript : aucune recette, la suite recrée et migre sa base de test elle-même
 - Autres stacks : inclure si les tests d'intégration tournent sur une base distincte de la dev (Postgres ou MySQL partagés, où le wipe gênerait le dev) ; inutile pour une base fichier ou un container éphémère par worker
 - Recettes jumelles de celles de la dev, en `[script]` sourçant `.env.test` en première ligne ; `db-test-reset` neutralise le seed automatique si le CLI de l'ORM en a un (`--skip-seed` chez Prisma), les tests créant leurs fixtures
 
@@ -182,7 +182,7 @@ Plusieurs apps, ou plusieurs zones dans un monolithe (front, sidecar, coquille n
 - **`stop`** : `stop-<app>: (_stop "<app>" <APP>_PORT)` pour un process détaché, variantes OS pour un processus au premier plan, alias global ; rien pour une app mobile
 - **`logs`** : la même recette qu'en mono-app, son glob couvre chaque process détaché
 - **Sous-dossier** : `[working-directory('<app>')]` sur chaque recette concernée, jamais `cd <app> &&` répété, que le sous-shell par ligne obligerait à écrire partout. Exception : `dev-<app>` détaché passe son dossier en troisième argument de `_start`, l'attribut ne franchirait pas l'appel `just _start`
-- **Multi-PM** : chaque recette `-<app>` utilise le PM de son manifeste (`pnpm install` ici, `uv sync` là) ; la table `Apps & Packages` d'ARCHITECTURE.md (format du skill architecture-doc) donne le PM par app, à défaut le manifeste de chaque dossier
+- **Multi-PM** : chaque recette `-<app>` utilise le PM de son manifeste (`pnpm install` ici, `uv sync` là) ; la table `Apps & Packages` d'ARCHITECTURE.md donne le PM par app, à défaut le manifeste de chaque dossier
 - **Packages partagés** : hors des alias `test` et `build`, sauf s'ils ont les leurs
 - **Workers** (Celery, BullMQ, Procrastinate, etc.) : `dev-<worker>` détaché avec `-` pour port, dans l'alias `dev` ; `stop-<worker>: (_stop "<worker>" "-")`
 - **Alternative `mod`** : un justfile par app, sans settings ni variables partagés, à réserver aux apps qui ont besoin de settings différents (cf. `references/modules.md`)
