@@ -31,11 +31,13 @@ Justfile
 ├── Quality
 │   ├── build                  (optionnel)
 │   ├── lint
+│   ├── lint-code              (optionnel, si .github/ existe)
+│   ├── lint-workflows         (optionnel, si .github/ existe)
 │   ├── format                 (optionnel, si le formateur sait réécrire)
 │   ├── typecheck              (optionnel)
-│   ├── lint-workflows         (optionnel, si .github/ existe)
 │   ├── test
 │   ├── test-*                 (optionnel)
+│   ├── <runner> *ARGS         (un par runner de test, run ciblé)
 │   └── audit                  (optionnel, si le PM a une commande de vulnérabilités)
 ├── Infrastructure             (optionnel)
 │   ├── docker-up
@@ -75,6 +77,7 @@ Justfile
 - **Description par recette** : un commentaire court sur la ligne juste au-dessus, avant les attributs : `just` l'affiche dans `just --list`, c'est la doc automatique du projet
 - **Commentaire en corps de recette** : uniquement pour un pourquoi non déductible de la ligne qu'il précède (flag imposé par un piège d'outil, ordre obligatoire, seuil justifié, etc.), indenté comme la commande
 - **Séparateurs de section** `# ── Dev ──` : laisser une ligne vide après, sinon le séparateur devient la description de la recette suivante
+- **Paramètre variadique** (`*ARGS`, `+ARGS`) transmis à une commande : `[positional-arguments]` et `"$@"`, ou `"${@:N}"` quand N-1 paramètres nommés le précèdent (`verify parcours *ARGS` → `"${@:2}"`). Jamais `{{ ARGS }}`, qui redécouperait un argument contenant une espace (cf. `references/attributes.md`)
 - **Booléens en forme canonique** : `set default-list`, `set ignore-comments`, sans `:= true` (ce que produit `just --fmt`)
 - **Pas de recette `default`** : `set default-list` fait lister les recettes par `just` seul
 
@@ -110,7 +113,7 @@ Recettes et sections marquées `(optionnel)` dans la Structure → omettre si no
 - **Lancement sous Windows** : `Start-Process` et non `&`. Lancé par bash sous `just`, le serveur hérite de la sortie de `just` et la garde ouverte : l'appelant qui la lit (pipe, outil d'agent, etc.) ne rend jamais la main (relevé le 2026-12-01, Just 1.59.0 et Git Bash)
 - **`logs`** : `tail -n 200 "$@"` sur les `*.log` de `DEV_DIR`, jamais sur un fichier nommé : un process pas encore lancé n'a pas de log et ferait échouer la recette. Rend la main par défaut, `just logs -f` suit. Jamais `-f` en dur, même blocage qu'un `dev` au premier plan
 - **Premier plan** : `dev` lance la commande directement, sans `_start` ni `logs`. `stop` : inclure pour une app desktop ou un bundler mobile persistant sur un port, omettre pour une CLI (se termine seule) ou un mobile sans bundler local (Flutter, processus géré par le framework). Variantes `[windows]` et `[unix]`, sauf si ARCHITECTURE.md ne déclare qu'un seul OS de développement : une recette sans attribut, l'autre variante serait du code mort. Bundler sur un port : `[windows]` kill par port (la ligne `netstat` de `_stop`), `[unix]` `pkill -f "<process>"`. Desktop, kill par nom : `taskkill //IM <process>.exe //T //F` ou `pkill -f "<process>"`. Sigil `-` devant chaque ligne : rien à arrêter n'est pas une erreur. PowerShell ne sert que pour retrouver un processus par sa ligne de commande (`Get-CimInstance Win32_Process`), quand ni le port ni le nom ne suffisent
-- **CLI** : `[positional-arguments]` sur `dev *ARGS:` et passer `"$@"` (ex: `cargo run -- "$@"`) : `{{ ARGS }}` redécouperait un argument qui contient un espace (cf. `references/attributes.md`)
+- **CLI** : `dev *ARGS:` passe ses arguments au programme (ex: `cargo run -- "$@"`, cf. § Conventions de format)
 - **Python** : `uv run <script>` si le paquet déclare sa CLI dans `[project.scripts]`, `uv run python -m <paquet>` si le livrable est un binaire PyInstaller construit sur `__main__.py`
 
 ### Quality
@@ -118,10 +121,11 @@ Recettes et sections marquées `(optionnel)` dans la Structure → omettre si no
 - **`build`** : omettre si le STACK ne compile ni n'empaquette (Python, PHP, Ruby, etc.), omettre aussi si le build est délégué à une toolchain externe (EAS, Xcode, CI cloud, etc.), n'inclure que la part locale. Un package publié sur un registre garde son `build` local (`uv build`, `pnpm pack`, `cargo package`, etc.) ; la publication est le rôle du workflow CI déclenché par le tag, jamais d'une recette, un `publish` lancé d'un poste échappe à la CI et au tag
 - **`lint` et `format`** : `lint` vérifie sans rien réécrire (`ruff check` + `ruff format --check`, `eslint` + `prettier --check`, etc.), c'est ce que la CI appelle. `format` réécrit (`ruff format` + `ruff check --fix`, `prettier --write`, etc.) : recette séparée, jamais dans `lint` et à omettre si le formateur du STACK ne sait que vérifier. Même partage pour un validateur de schéma : `prisma validate` dans `lint`, `prisma format` dans `format`, faute de mode vérification
 - **`typecheck`** : inclure si un vérificateur de types existe hors du build (mypy, `tsc --noEmit`, etc.), omettre si le compilateur le fait (Go, Rust, etc.)
-- **`lint-workflows`** (ou repliée dans `lint` en repo mono-zone) : dès que `.github/` existe, `actionlint` sur `.github/workflows/*.yml` puis `uvx zizmor@{{ ZIZMOR_VERSION }} .` (variable en tête du Justfile, seule source de la version, que la CI appelle par cette même recette), avec `GH_TOKEN="${GH_TOKEN:-$(gh auth token)}"` pour les audits en ligne. Ajoutée à l'alias `lint`. `check` avertit si `actionlint` ou `uv` manque (`command -v`), sans bloquer
+- **`lint-workflows`** : dès que `.github/` existe, recette à part même en repo mono-zone (le niveau léger la lance seule quand `.github/` change), `actionlint` sur `.github/workflows/*.yml` puis `uvx zizmor@{{ ZIZMOR_VERSION }} .` (variable en tête du Justfile, seule source de la version, que la CI appelle par cette même recette), avec `GH_TOKEN="${GH_TOKEN:-$(gh auth token)}"` pour les audits en ligne. `lint` devient l'alias `lint: lint-code lint-workflows` en mono-zone (`lint-<app>` en multi-apps). `check` avertit si `actionlint` ou `uv` manque (`command -v`), sans bloquer
 - **`audit`** : inclure dès que le PM expose une commande de vulnérabilités sans outil à installer (`uv audit`, `pnpm audit`, `govulncheck`, etc. ; `cargo audit` exige `cargo install`, donc non) : seuil et flags identiques à la CI quand PRODUCTION.md documente une politique de dépendances, valeurs par défaut sinon
 - **Tests** : nommage depuis TEST_STRATEGY (`test-unit`, `test-integration`, `test-e2e`, etc.), `test` enchaîne les suites sans serveur ; `test-e2e`, qui exige des serveurs lancés, reste hors de `test`, gate du poste et de chaque PR. Un seul type → `test:` directe, sans alias redondant. Multi-apps : `test-<app>` prime, même à type unique
-- **Couverture et workers** : mesure, seuil et nombre de workers portés par la recette `test` (ex: `--cov --cov-fail-under=<seuil> -n {{ TEST_WORKERS }} --dist worksteal` en pytest, `--coverage --maxWorkers={{ TEST_WORKERS }}` en Vitest), jamais par la config du runner : un run ciblé paierait la mesure et le démarrage des workers, et sa couverture globale, basse, ferait prendre l'habitude de la désactiver. `TEST_WORKERS` en variable de tête, surchargeable par l'environnement (`env("TEST_WORKERS", "2")`), jamais `auto`, qui compte les cœurs de l'hôte dans un container sans limite CPU. Une suite de quelques secondes reste en série : chaque worker repaie collecte et imports. La CI appelle cette même recette : elle mesure comme le poste
+- **Couverture et workers** : mesure, seuil et workers portés par la recette `test` (`--cov --cov-fail-under=<seuil> -n {{ TEST_WORKERS }} --dist worksteal` en pytest, `--coverage --maxWorkers={{ TEST_WORKERS }}` en Vitest et Jest, `TEST_WORKERS={{ TEST_WORKERS }} pnpm exec ng test` avec le builder Angular, dont la config lit la variable), jamais par la config du runner : un run ciblé paierait mesure et workers, et sa couverture partielle pousserait à couper le seuil. `TEST_WORKERS` en tête, formule du template : moitié des cœurs vus, quota d'un container compris, au moins 2. Au-delà, les workers se disputent base et vCPU. Mémoire serrée : l'environnement pose `TEST_WORKERS`. Jamais `-n auto` ni le défaut de Vitest et Jest. Go 1.25+ et Rust suivent déjà les cœurs : rien à passer. Suite de quelques secondes : en série, chaque worker repaie collecte et imports. La CI appelle cette même recette
+- **Run ciblé** : une recette par runner de test qui lui passe ses arguments (fichier, dossier, motif), dans le dossier de sa zone : `pytest *ARGS`, `vitest *ARGS`, `go-test *ARGS`, etc., nommée d'après la zone (`web *ARGS`) quand le runner passe par le builder d'un framework. Elle porte l'environnement que Just charge, sans lequel un test qui touche un service ne se lance pas. Arguments transmis comme tout paramètre variadique (cf. § Conventions de format). Hors des alias `test`
 - **Env de test isolé** : une recette qui a besoin d'un `.env.<scope>` est une recette `[script]`, cf. § Règles > Override d'env par recette
 
 ### Infrastructure

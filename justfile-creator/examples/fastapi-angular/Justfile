@@ -10,7 +10,8 @@ API_PORT := env("API_PORT", "8000")
 WEB_PORT := env("WEB_PORT", "4200")
 DEV_DIR := env("TMPDIR", "/tmp") / "just-dev" / file_name(justfile_directory()) + "-" + sha256(justfile_directory())
 ZIZMOR_VERSION := "1.32.0"
-TEST_WORKERS := env("TEST_WORKERS", "2")
+# Moitié des cœurs, au moins 2 : au-delà, les workers se disputent la base de test
+TEST_WORKERS := env("TEST_WORKERS", shell('n=$1; echo $(( n > 4 ? n / 2 : (n < 2 ? 1 : 2) ))', num_cpus()))
 
 # ── Dev ───────────────────────────────────────────────────────────────────────
 
@@ -197,12 +198,27 @@ test-api:
 [group('quality')]
 [working-directory('web')]
 test-web:
-    pnpm exec ng test --watch=false --configuration coverage
+    # Le builder n'a pas d'option de workers : vitest-base.config.mts lit TEST_WORKERS
+    TEST_WORKERS={{ TEST_WORKERS }} pnpm exec ng test --watch=false --configuration coverage
 
 # Tous les tests
 [group('quality')]
 [parallel]
 test: test-api test-web
+
+# Tests backend ciblés (ex : just pytest tests/orders), sans couverture ni workers
+[group('quality')]
+[working-directory('api')]
+[positional-arguments]
+pytest *ARGS:
+    uv run pytest "$@"
+
+# Tests frontend ciblés (ex : just web --include '**/orders/**'), sans couverture
+[group('quality')]
+[working-directory('web')]
+[positional-arguments]
+web *ARGS:
+    pnpm exec ng test --watch=false "$@"
 
 # Vulnérabilités des dépendances backend
 [group('quality')]

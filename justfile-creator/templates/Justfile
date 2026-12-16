@@ -9,7 +9,7 @@ set script-interpreter := ["bash", "-eu"] # si une recette porte [script], dont 
 PORT := env("PORT", "<défaut>") # serveur seulement, cf. § Règles > Header
 DEV_DIR := env("TMPDIR", "/tmp") / "just-dev" / file_name(justfile_directory()) + "-" + sha256(justfile_directory()) # process détaché seulement
 ZIZMOR_VERSION := "<version>" # si .github/ existe
-TEST_WORKERS := env("TEST_WORKERS", "2")
+TEST_WORKERS := env("TEST_WORKERS", shell('n=$1; echo $(( n > 4 ? n / 2 : (n < 2 ? 1 : 2) ))', num_cpus())) # suite de tests parallélisée seulement
 
 # ── Dev ───────────────────────────────────────────────────────────────────────
 
@@ -110,11 +110,19 @@ build:
 
 # Lint + vérification du formatage (ne réécrit rien)
 [group('quality')]
-lint:
+lint-code: # `lint` tout court sans .github/
     <commande lint selon STACK>
     <commande de vérification du formatage>
-    actionlint # si .github/ existe
-    GH_TOKEN="${GH_TOKEN:-$(gh auth token)}" uvx zizmor@{{ ZIZMOR_VERSION }} . # si .github/ existe
+
+# Linter les workflows GitHub Actions
+[group('quality')]
+lint-workflows: # si .github/ existe
+    actionlint
+    GH_TOKEN="${GH_TOKEN:-$(gh auth token)}" uvx zizmor@{{ ZIZMOR_VERSION }} .
+
+# Linter le code et les workflows
+[group('quality')]
+lint: lint-code lint-workflows # si .github/ existe
 
 # Reformate le code et applique les fixes auto-corrigeables
 [group('quality')]
@@ -141,6 +149,12 @@ test-<type2>:
 # Tous les tests
 [group('quality')]
 test: test-<type1> test-<type2>
+
+# Tests ciblés : fichiers, dossiers ou motif passés au runner, sans couverture ni workers
+[group('quality')]
+[positional-arguments]
+<runner> *ARGS:
+    <commande du runner> "$@"
 
 # Vulnérabilités des dépendances
 [group('quality')]
@@ -199,8 +213,8 @@ setup: <dépendances>
 check:
     @command -v <runtime> >/dev/null 2>&1 || echo "⚠️ <runtime> requis"
     @<vérification dépendances> || echo "⚠️ dépendances absentes, lancer just install"
-    @command -v actionlint >/dev/null 2>&1 || echo "⚠️ actionlint requis pour just lint (winget install rhysd.actionlint)" # si .github/ existe
-    @command -v uv >/dev/null 2>&1 || echo "⚠️ uv requis pour zizmor (just lint)" # si .github/ existe et uv n'est pas le runtime
+    @command -v actionlint >/dev/null 2>&1 || echo "⚠️ actionlint requis pour just lint-workflows (winget install rhysd.actionlint)" # si .github/ existe
+    @command -v uv >/dev/null 2>&1 || echo "⚠️ uv requis pour zizmor (just lint-workflows)" # si .github/ existe et uv n'est pas le runtime
     @[ -n "${<VAR requise>:-}" ] || echo "⚠️ <VAR requise> manquant dans .env" # une ligne par variable requise
     @<check service1> || echo "⚠️ <service1> non disponible"
     @<check service2> || echo "⚠️ <service2> non disponible"
