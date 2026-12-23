@@ -16,7 +16,7 @@ Version cible : Just 1.58.0, vérifié le 2026-09-06. Le Justfile généré l'im
 Justfile
 ├── Header
 │   ├── set minimum-version
-│   ├── set dotenv-load
+│   ├── set dotenv-load        (optionnel)
 │   ├── set dotenv-required    (optionnel)
 │   ├── set default-list
 │   ├── set ignore-comments
@@ -38,7 +38,8 @@ Justfile
 │   ├── test
 │   ├── test-*                 (optionnel)
 │   ├── <runner> *ARGS         (un par runner de test, run ciblé)
-│   └── audit                  (optionnel, si le PM a une commande de vulnérabilités)
+│   ├── audit                  (optionnel, si le PM a une commande de vulnérabilités)
+│   └── verify, verify-all     (optionnel, si des scénarios de vérification existent)
 ├── Infrastructure             (optionnel)
 │   ├── docker-up
 │   ├── docker-down
@@ -94,7 +95,7 @@ Recettes et sections marquées `(optionnel)` dans la Structure → omettre si no
 ### Header
 
 - `set minimum-version := "1.58.0"` : première ligne, message net au lieu d'une erreur de parsing sur un poste en retard
-- `set dotenv-load` : toujours, inoffensif sans `.env`
+- `set dotenv-load` : dès que des recettes consomment `.env`, inoffensif sans lui. Omis quand le programme lit `.env` lui-même ou que les tests doivent tourner sans lui (ex: CLI, bibliothèque) : la recette qui en a besoin le passe à sa commande (ex: `uv run --env-file .env`)
 - `set dotenv-required` : **optionnel**, si un service INFRA passe sa connexion par `.env` : bloque toutes les recettes si `.env` manque, `check` compris, d'où le test du fichier par le hook SessionStart avant `just check`
 - `set default-list` : toujours
 - `set ignore-comments` : toujours : sans lui un commentaire en corps de recette part au shell et s'affiche, `check` cesserait d'être muet et le hook le lirait comme un avertissement
@@ -124,7 +125,7 @@ Recettes et sections marquées `(optionnel)` dans la Structure → omettre si no
 - **`lint-workflows`** : dès que `.github/` existe, recette à part même en repo mono-zone (le niveau léger la lance seule quand `.github/` change), `actionlint` sur `.github/workflows/*.yml` puis `uvx zizmor@{{ ZIZMOR_VERSION }} .` (variable en tête du Justfile, seule source de la version, que la CI appelle par cette même recette), avec `GH_TOKEN="${GH_TOKEN:-$(gh auth token)}"` pour les audits en ligne. `lint` devient l'alias `lint: lint-code lint-workflows` en mono-zone (`lint-<app>` en multi-apps). `check` avertit si `actionlint` ou `uv` manque (`command -v`), sans bloquer
 - **`audit`** : inclure dès que le PM expose une commande de vulnérabilités sans outil à installer (`uv audit`, `pnpm audit`, `govulncheck`, etc. ; `cargo audit` exige `cargo install`, donc non) : seuil et flags identiques à la CI quand PRODUCTION.md documente une politique de dépendances, valeurs par défaut sinon
 - **Tests** : nommage depuis TEST_STRATEGY (`test-unit`, `test-integration`, `test-e2e`, etc.), `test` enchaîne les suites sans serveur ; `test-e2e`, qui exige des serveurs lancés, reste hors de `test`, gate du poste et de chaque PR. Un seul type → `test:` directe, sans alias redondant. Multi-apps : `test-<app>` prime, même à type unique
-- **Couverture et workers** : mesure, seuil et workers portés par la recette `test` (`--cov --cov-fail-under=<seuil> -n {{ TEST_WORKERS }} --dist worksteal` en pytest, `--coverage --maxWorkers={{ TEST_WORKERS }}` en Vitest et Jest, `TEST_WORKERS={{ TEST_WORKERS }} pnpm exec ng test` avec le builder Angular, dont la config lit la variable), jamais par la config du runner : un run ciblé paierait mesure et workers, et sa couverture partielle pousserait à couper le seuil. `TEST_WORKERS` en tête, formule du template : moitié des cœurs vus, quota d'un container compris, au moins 2. Au-delà, les workers se disputent base et vCPU. Mémoire serrée : l'environnement pose `TEST_WORKERS`. Jamais `-n auto` ni le défaut de Vitest et Jest. Go 1.25+ et Rust suivent déjà les cœurs : rien à passer. Suite de quelques secondes : en série, chaque worker repaie collecte et imports. La CI appelle cette même recette
+- **Couverture et workers** : mesure, seuil et workers portés par la recette `test` (`--cov --cov-fail-under=<seuil> -n {{ TEST_WORKERS }} --dist worksteal` en pytest, `--coverage --maxWorkers={{ TEST_WORKERS }}` en Vitest et Jest, `TEST_WORKERS={{ TEST_WORKERS }} pnpm exec ng test` avec le builder Angular, dont la config lit la variable et porte le seuil dans une configuration `coverage` que seule la recette active), jamais par les réglages par défaut du runner : un run ciblé paierait mesure et workers, et sa couverture partielle pousserait à couper le seuil. `TEST_WORKERS` en tête, formule du template : moitié des cœurs vus, quota d'un container compris, au moins 2. Au-delà, les workers se disputent base et vCPU. Mémoire serrée : l'environnement pose `TEST_WORKERS`. Jamais `-n auto` ni le défaut de Vitest et Jest. Go 1.25+ et Rust suivent déjà les cœurs : rien à passer. Suite de quelques secondes : en série, chaque worker repaie collecte et imports. La CI appelle cette même recette
 - **Run ciblé** : une recette par runner de test qui lui passe ses arguments (fichier, dossier, motif), dans le dossier de sa zone : `pytest *ARGS`, `vitest *ARGS`, `go-test *ARGS`, etc., nommée d'après la zone (`web *ARGS`) quand le runner passe par le builder d'un framework. Elle porte l'environnement que Just charge, sans lequel un test qui touche un service ne se lance pas. Arguments transmis comme tout paramètre variadique (cf. § Conventions de format). Hors des alias `test`
 - **Env de test isolé** : une recette qui a besoin d'un `.env.<scope>` est une recette `[script]`, cf. § Règles > Override d'env par recette
 
@@ -158,7 +159,7 @@ Recettes et sections marquées `(optionnel)` dans la Structure → omettre si no
 - **`check`** : ne modifie rien, n'échoue jamais, chaque ligne préfixée `@` pour ne pas échoer la commande. Pas de `set quiet` global, l'écho reste utile ailleurs
   - **Une ligne de sortie par anomalie seulement**, préfixée du marqueur `⚠️` que le hook SessionStart grep et portant le correctif (`⚠️ venv absent, lancer just install`). Pas de ligne de confirmation quand tout va bien : la sortie vide est le signal de succès et c'est elle que le développeur lit
   - Présence d'un outil : `command -v <outil> >/dev/null 2>&1 || echo "⚠️ …"`, jamais `require()` qui ferait échouer tout le justfile (cf. `references/functions.md`)
-  - Couvrir chaque prérequis du projet : runtime, dépendances installées, variables requises (`[ -n "${VAR:-}" ]`, jamais `[ -f .env ]` avec `set dotenv-required`, qui a déjà refusé de lancer `check` si le fichier manque), chaque service INFRA (`docker info`, `nc -z localhost <port>`, etc.), chaque artefact croisé attendu
+  - Couvrir chaque prérequis du projet : runtime, dépendances installées, variables requises (`[ -n "${VAR:-}" ]`, jamais `[ -f .env ]` avec `set dotenv-required`, qui a déjà refusé de lancer `check` si le fichier manque), chaque service INFRA (`docker info`, `(exec 3<>/dev/tcp/127.0.0.1/<port>) 2>/dev/null` plutôt que `nc`, absent de Git Bash, etc.), chaque artefact croisé attendu
 
 ### Override d'env par recette
 
