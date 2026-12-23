@@ -6,7 +6,7 @@ Vérifié contre Just 1.58.0 le 2026-09-06 (manuel et changelog). Un setting vau
 |---------|--------|------|-------|-------------------|
 | `minimum-version := "X.Y.Z"` | 1.55.0 | Erreur explicite si le `just` installé est plus ancien | Doit précéder toute fonctionnalité gardée ; sur un `just` antérieur à 1.55 la ligne elle-même est une erreur de parsing, l'échec reste net | Première ligne, `"1.58.0"` |
 | `dotenv-load` | ancien | Charge `.env` s'il existe et exporte ses variables avant chaque recette | Par module, jamais par recette. Une apostrophe seule dans un commentaire de **fin de ligne** du `.env` ouvre une chaîne : le fichier entier est refusé, donc toutes les recettes. En tête de ligne, aucun risque | Toujours |
-| `dotenv-required` | 1.28.0 | Erreur si `.env` absent | Bloque toutes les recettes, `check` compris : le hook SessionStart teste le fichier avant `just check` | Si un service passe sa connexion par `.env` |
+| `dotenv-required` | 1.28.0 | Erreur si `.env` absent | Bloque toutes les recettes, `check` compris : le hook SessionStart teste le fichier avant `just check` | Si le projet ne tourne pas sans `.env` |
 | `dotenv-override` | 1.41.0 | Le `.env` prime sur les variables déjà exportées | Ne charge pas un second fichier : ne résout pas le besoin d'un `.env.<scope>` | Écarté, `[script]` couvre le besoin |
 | `dotenv-filename`, `dotenv-path` | 1.16.0 | Nom ou chemin dotenv différent ; `filename` est cherché en remontant les dossiers parents, `path` est relatif au cwd | `dotenv-path` échoue si le fichier manque | Écartés, un seul `.env` à la racine |
 | `dotenv-command` | 1.54.0 | Charge la sortie d'une commande comme fichier d'environnement | Module racine seulement (fix 1.57.0) | Écarté (secrets via un vault) |

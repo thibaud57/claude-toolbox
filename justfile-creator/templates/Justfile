@@ -1,6 +1,6 @@
 set minimum-version := "1.58.0"
 set dotenv-load
-set dotenv-required # si un service passe sa connexion par .env
+set dotenv-required # si le projet ne tourne pas sans .env
 set default-list
 set ignore-comments
 set shell := ["bash", "-cu"]
@@ -134,21 +134,20 @@ format:
 typecheck:
     <commande typecheck selon STACK>
 
+# Tous les tests, couverture et seuil sur le tout
+[group('quality')]
+test:
+    <commande test avec couverture, seuil et {{ TEST_WORKERS }} workers>
+
 # Tests <type1>
 [group('quality')]
 test-<type1>:
-    <commande test avec couverture, seuil et {{ TEST_WORKERS }} workers>
+    <commande test filtrée sur ce type, sans couverture>
 
-# Tests <type2>, sur l'env <scope>
+# Tests <type2>
 [group('quality')]
-[script]
 test-<type2>:
-    set -a && . ./.env.<scope> && set +a
-    <commande test>
-
-# Tous les tests
-[group('quality')]
-test: test-<type1> test-<type2>
+    <commande test filtrée sur ce type, sans couverture>
 
 # Tests ciblés : fichiers, dossiers ou motif passés au runner, sans couverture ni workers
 [group('quality')]
